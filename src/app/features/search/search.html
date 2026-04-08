@@ -1,1 +1,107 @@
-<p>search works!</p>
+<div class="min-h-screen bg-gray-950">
+  <app-navbar />
+
+  <main class="max-w-6xl mx-auto px-6 py-8">
+
+    <h1 class="text-2xl font-bold text-white mb-6">Search Games</h1>
+
+    <!-- Search input -->
+    <div class="relative mb-8">
+      <input
+        type="text"
+        [(ngModel)]="query"
+        (ngModelChange)="onQueryChange()"
+        placeholder="Search for a game..."
+        class="w-full bg-gray-900 border border-gray-800 rounded-xl px-5 py-4 text-white
+               placeholder-gray-500 text-sm focus:outline-none focus:ring-2
+               focus:ring-indigo-500 transition pr-12"
+      />
+      @if (isLoading()) {
+        <div class="absolute right-4 top-1/2 -translate-y-1/2">
+          <div class="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      }
+    </div>
+
+    <!-- Empty state -->
+    @if (!isLoading() && results().length === 0 && query.length > 0) {
+      <div class="text-center py-20">
+        <p class="text-gray-500">No games found for "{{ query }}"</p>
+      </div>
+    }
+
+    @if (!isLoading() && results().length === 0 && query.length === 0) {
+      <div class="text-center py-20">
+        <p class="text-gray-500 text-lg">Start typing to search</p>
+        <p class="text-gray-600 text-sm mt-1">Powered by IGDB</p>
+      </div>
+    }
+
+    <!-- Results grid -->
+    @if (results().length > 0) {
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+        @for (game of results(); track game.igdbId) {
+          <div
+            class="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden
+                   hover:border-indigo-500/50 transition cursor-pointer group"
+            (click)="openModal(game)">
+
+            <!-- Cover -->
+            <div class="relative h-48 bg-gray-800">
+              @if (game.coverUrl) {
+                <img [src]="game.coverUrl" [alt]="game.title"
+                     class="w-full h-full object-cover"/>
+              } @else {
+                <div class="w-full h-full flex items-center justify-center text-gray-600 text-4xl">?</div>
+              }
+
+              <!-- Already added badge -->
+              @if (isAdded(game.igdbId)) {
+                <div class="absolute inset-0 bg-black/60 flex items-center justify-center">
+                  <span class="text-green-400 font-medium text-sm">Added ✓</span>
+                </div>
+              }
+
+              <!-- Hover overlay -->
+              @if (!isAdded(game.igdbId)) {
+                <div class="absolute inset-0 bg-indigo-600/0 group-hover:bg-indigo-600/20
+                            transition flex items-center justify-center">
+                  <span class="opacity-0 group-hover:opacity-100 transition
+                               bg-indigo-600 text-white text-xs font-medium
+                               px-3 py-1.5 rounded-full">
+                    Add to library
+                  </span>
+                </div>
+              }
+            </div>
+
+            <!-- Info -->
+            <div class="p-3">
+              <h3 class="text-white text-sm font-medium truncate">{{ game.title }}</h3>
+              <div class="flex items-center justify-between mt-1">
+                @if (game.releasedAt) {
+                  <span class="text-gray-500 text-xs">{{ game.releasedAt | slice:0:4 }}</span>
+                }
+                @if (game.rating) {
+                  <span class="text-yellow-400 text-xs">★ {{ game.rating | number:'1.0-0' }}</span>
+                }
+              </div>
+            </div>
+
+          </div>
+        }
+      </div>
+    }
+
+  </main>
+
+  <!-- Modal -->
+  @if (selectedGame()) {
+    <app-add-game-modal
+      [game]="selectedGame()!"
+      (close)="closeModal()"
+      (added)="onGameAdded()"
+    />
+  }
+
+</div>

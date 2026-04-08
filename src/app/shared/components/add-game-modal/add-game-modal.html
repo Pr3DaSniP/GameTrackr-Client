@@ -1,0 +1,151 @@
+<!-- Backdrop -->
+<div
+  class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 px-4"
+  (click)="onClose()">
+
+  <!-- Modal — stop propagation so clicking inside doesn't close -->
+  <div
+    class="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md shadow-2xl"
+    (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="flex items-start justify-between p-6 border-b border-gray-800">
+      <div class="flex gap-4">
+        @if (game.coverUrl) {
+          <img [src]="game.coverUrl" [alt]="game.title"
+               class="w-12 h-16 object-cover rounded-lg shrink-0"/>
+        }
+        <div>
+          <h2 class="text-white font-semibold text-lg leading-tight">{{ game.title }}</h2>
+          @if (game.releasedAt) {
+            <p class="text-gray-500 text-sm mt-1">
+              {{ game.releasedAt | slice:0:4 }}
+            </p>
+          }
+          @if (game.rating) {
+            <p class="text-yellow-400 text-sm mt-1">
+              ★ {{ game.rating | number:'1.0-1' }} / 100
+            </p>
+          }
+        </div>
+      </div>
+      <button (click)="onClose()"
+              class="text-gray-500 hover:text-white transition text-xl leading-none">
+        ✕
+      </button>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-6 space-y-4">
+
+      @if (errorMessage()) {
+        <div class="px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <!-- Status -->
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-1.5">Status</label>
+        <select formControlName="status"
+                class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5
+                       text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          @for (s of statuses; track s.value) {
+            <option [value]="s.value">{{ s.label }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Rating -->
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-1.5">
+          Rating
+          @if (form.value.rating) {
+            <span class="text-indigo-400 ml-1">{{ form.value.rating }} / 10</span>
+          } @else {
+            <span class="text-gray-600 ml-1">Not rated</span>
+          }
+        </label>
+        <input
+          type="range"
+          formControlName="rating"
+          min="0" max="10" step="1"
+          class="w-full accent-indigo-500"
+        />
+        <div class="flex justify-between text-xs text-gray-600 mt-1">
+          <span>0</span><span>5</span><span>10</span>
+        </div>
+      </div>
+
+      <!-- Playtime -->
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-1.5">
+          Time played (minutes)
+        </label>
+        <input
+          type="number"
+          formControlName="playtimeMinutes"
+          min="0"
+          placeholder="0"
+          class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5
+                 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+      </div>
+
+      <!-- Dates -->
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-1.5">Started</label>
+          <input
+            type="date"
+            formControlName="startedAt"
+            class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5
+                   text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-1.5">Completed</label>
+          <input
+            type="date"
+            formControlName="completedAt"
+            class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5
+                   text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-1.5">Notes</label>
+        <textarea
+          formControlName="notes"
+          rows="3"
+          placeholder="Your thoughts..."
+          class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5
+                 text-white placeholder-gray-500 text-sm resize-none
+                 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </textarea>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-3 pt-2">
+        <button
+          type="button"
+          (click)="onClose()"
+          class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300
+                 font-medium py-2.5 rounded-lg transition text-sm">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          [disabled]="isLoading()"
+          class="flex-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50
+                 disabled:cursor-not-allowed text-white font-semibold
+                 py-2.5 rounded-lg transition text-sm">
+          {{ isLoading() ? 'Adding...' : 'Add to library' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
