@@ -1,0 +1,49 @@
+<div class="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden
+            hover:border-gray-700 transition group">
+
+  <!-- Cover -->
+  <div class="relative h-48 bg-gray-800">
+    @if (game.coverUrl) {
+      <img
+        [src]="game.coverUrl"
+        [alt]="game.title"
+        class="w-full h-full object-cover"
+      />
+    } @else {
+      <div class="w-full h-full flex items-center justify-center text-gray-600 text-4xl">
+        ?
+      </div>
+    }
+
+    <!-- Status badge -->
+    <span class="absolute top-2 left-2 text-xs font-medium px-2 py-1 rounded-full border {{ statusStyle }}">
+      {{ statusLabel }}
+    </span>
+
+    <!-- Remove button -->
+    <button
+      (click)="onRemove()"
+      class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition
+             bg-red-500/20 hover:bg-red-500/40 border border-red-500/30
+             text-red-400 rounded-full w-7 h-7 flex items-center justify-center text-sm">
+      ✕
+    </button>
+  </div>
+
+  <!-- Info -->
+  <div class="p-4">
+    <h3 class="text-white font-medium text-sm truncate">{{ game.title }}</h3>
+
+    <div class="flex items-center justify-between mt-2">
+      @if (game.rating) {
+        <span class="text-yellow-400 text-xs">{{ stars }}</span>
+      } @else {
+        <span class="text-gray-600 text-xs">Not rated</span>
+      }
+      @if (hours > 0) {
+        <span class="text-gray-500 text-xs">{{ hours }}h played</span>
+      }
+    </div>
+  </div>
+
+</div>

@@ -1,1 +1,46 @@
-<p>library works!</p>
+<div class="min-h-screen bg-gray-950">
+  <app-navbar />
+
+  <main class="max-w-6xl mx-auto px-6 py-8">
+
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold text-white">My Library</h1>
+    </div>
+
+    <!-- Stats -->
+    <app-stats-bar [games]="games()" />
+
+    <!-- Loading -->
+    @if (isLoading()) {
+      <div class="text-center text-gray-500 py-20">Loading...</div>
+    }
+
+    <!-- Error -->
+    @if (errorMessage()) {
+      <div class="text-center text-red-400 py-20">{{ errorMessage() }}</div>
+    }
+
+    <!-- Empty state -->
+    @if (!isLoading() && games().length === 0) {
+      <div class="text-center py-20">
+        <p class="text-gray-500 text-lg">Your library is empty.</p>
+        <p class="text-gray-600 text-sm mt-1">
+          Search for games to add them.
+        </p>
+      </div>
+    }
+
+    <!-- Games grid -->
+    @if (games().length > 0) {
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+        @for (game of games(); track game.id) {
+          <app-game-card
+            [game]="game"
+            (remove)="removeGame($event)"
+          />
+        }
+      </div>
+    }
+
+  </main>
+</div>

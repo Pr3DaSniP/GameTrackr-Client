@@ -8,7 +8,6 @@ import { FormField } from '../../../shared/components/form-field/form-field';
 
 @Component({
   selector: 'app-login',
-  standalone: true,
   imports: [ReactiveFormsModule, RouterLink, Logo, FormField],
   templateUrl: './login.html',
   styleUrl: './login.css'

@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-logo',
-  standalone: true,
   template: `
     <div class="text-center mb-10">
       <h1 class="text-4xl font-bold text-white tracking-tight">

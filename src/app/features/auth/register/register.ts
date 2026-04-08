@@ -13,7 +13,6 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 
 @Component({
   selector: 'app-register',
-  standalone: true,
   imports: [ReactiveFormsModule, RouterLink, Logo, FormField],
   templateUrl: './register.html',
   styleUrl: './register.css'
@@ -40,7 +39,7 @@ export class Register {
         Validators.required,
         Validators.minLength(8),
         Validators.maxLength(100),
-        Validators.pattern('(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9])')
+        Validators.pattern('(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{8,}')
       ]],
       confirmPassword: ['', Validators.required]
     }, { validators: passwordMatchValidator });
