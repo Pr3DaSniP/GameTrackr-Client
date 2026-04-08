@@ -1,21 +1,11 @@
 <div class="min-h-screen bg-gray-950 flex items-center justify-center px-4">
-
   <div class="w-full max-w-md">
 
-    <!-- Logo -->
-    <div class="text-center mb-10">
-      <h1 class="text-4xl font-bold text-white tracking-tight">
-        Game<span class="text-indigo-500">Trackr</span>
-      </h1>
-      <p class="text-gray-400 mt-2 text-sm">Track your gaming journey</p>
-    </div>
+    <app-logo />
 
-    <!-- Card -->
     <div class="bg-gray-900 rounded-2xl border border-gray-800 p-8 shadow-xl">
-
       <h2 class="text-xl font-semibold text-white mb-6">Sign in</h2>
 
-      <!-- Error message -->
       @if (errorMessage()) {
         <div class="mb-5 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
           {{ errorMessage() }}
@@ -24,75 +14,45 @@
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
 
-        <!-- Email -->
-        <div class="mb-4">
-          <label for="email" class="block text-sm font-medium text-gray-300 mb-1.5">
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            formControlName="email"
-            autocomplete="email"
-            placeholder="you@example.com"
-            class="w-full bg-gray-800 border rounded-lg px-4 py-2.5 text-white placeholder-gray-500 text-sm
-                   focus:outline-none focus:ring-2 focus:ring-indigo-500 transition
-                   {{email.invalid && email.touched ? 'border-red-500' : 'border-gray-700'}}"
-          />
-          @if (email.invalid && email.touched) {
-            <p class="mt-1.5 text-xs text-red-400">
-              @if (email.hasError('required')) { Email is required. }
-              @else { Please enter a valid email address. }
-            </p>
-          }
-        </div>
+        <app-form-field
+          id="email"
+          label="Email"
+          type="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+          [control]="email">
+          @if (email.hasError('required')) { Email is required. }
+          @else { Please enter a valid email address. }
+        </app-form-field>
 
-        <!-- Password -->
-        <div class="mb-6">
-          <label for="password" class="block text-sm font-medium text-gray-300 mb-1.5">
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            formControlName="password"
-            autocomplete="current-password"
-            placeholder="••••••••"
-            class="w-full bg-gray-800 border rounded-lg px-4 py-2.5 text-white placeholder-gray-500 text-sm
-                   focus:outline-none focus:ring-2 focus:ring-indigo-500 transition
-                   {{password.invalid && password.touched ? 'border-red-500' : 'border-gray-700'}}"
-          />
-          @if (password.invalid && password.touched) {
-            <p class="mt-1.5 text-xs text-red-400">
-              @if (password.hasError('required')) { Password is required. }
-              @else { Password must be at least 8 characters. }
-            </p>
-          }
-        </div>
+        <app-form-field
+          id="password"
+          label="Password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="••••••••"
+          [control]="password"
+          class="mb-6">
+          @if (password.hasError('required')) { Password is required. }
+          @else { Password must be at least 8 characters. }
+        </app-form-field>
 
-        <!-- Submit -->
         <button
           type="submit"
           [disabled]="isLoading()"
           class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed
                  text-white font-semibold py-2.5 rounded-lg transition text-sm">
-          @if (isLoading()) {
-            <span>Signing in...</span>
-          } @else {
-            <span>Sign in</span>
-          }
+          {{ isLoading() ? 'Signing in...' : 'Sign in' }}
         </button>
 
       </form>
 
-      <!-- Register link -->
       <p class="mt-6 text-center text-sm text-gray-500">
         Don't have an account?
         <a routerLink="/register" class="text-indigo-400 hover:text-indigo-300 font-medium transition">
           Create one
         </a>
       </p>
-
     </div>
 
   </div>

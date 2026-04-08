@@ -1,1 +1,85 @@
-<p>register works!</p>
+<div class="min-h-screen bg-gray-950 flex items-center justify-center px-4">
+  <div class="w-full max-w-md">
+
+    <app-logo />
+
+    <div class="bg-gray-900 rounded-2xl border border-gray-800 p-8 shadow-xl">
+      <h2 class="text-xl font-semibold text-white mb-6">Create an account</h2>
+
+      @if (errorMessage()) {
+        <div class="mb-5 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+        <app-form-field
+          id="email"
+          label="Email"
+          type="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+          [control]="email">
+          @if (email.hasError('required')) { Email is required. }
+          @else { Please enter a valid email address. }
+        </app-form-field>
+
+        <app-form-field
+          id="username"
+          label="Username"
+          autocomplete="username"
+          placeholder="coolplayer42"
+          [control]="username">
+          @if (username.hasError('required')) { Username is required. }
+          @else if (username.hasError('minlength')) { At least 3 characters. }
+          @else if (username.hasError('maxlength')) { 30 characters maximum. }
+          @else { Letters, numbers, underscores and hyphens only. }
+        </app-form-field>
+
+        <app-form-field
+          id="password"
+          label="Password"
+          type="password"
+          autocomplete="new-password"
+          placeholder="••••••••"
+          [control]="password">
+          @if (password.hasError('required')) { Password is required. }
+          @else if (password.hasError('minlength')) { At least 8 characters. }
+          @else { Must include uppercase, lowercase, number and special character. }
+        </app-form-field>
+
+        <app-form-field
+          id="confirmPassword"
+          label="Confirm password"
+          type="password"
+          autocomplete="new-password"
+          placeholder="••••••••"
+          [control]="confirmPassword">
+          Passwords do not match.
+        </app-form-field>
+
+        @if (confirmPassword.touched && form.hasError('passwordMismatch')) {
+          <p class="-mt-3 mb-4 text-xs text-red-400">Passwords do not match.</p>
+        }
+
+        <button
+          type="submit"
+          [disabled]="isLoading()"
+          class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed
+                 text-white font-semibold py-2.5 rounded-lg transition text-sm mt-2">
+          {{ isLoading() ? 'Creating account...' : 'Create account' }}
+        </button>
+
+      </form>
+
+      <p class="mt-6 text-center text-sm text-gray-500">
+        Already have an account?
+        <a routerLink="/login" class="text-indigo-400 hover:text-indigo-300 font-medium transition">
+          Sign in
+        </a>
+      </p>
+    </div>
+
+  </div>
+</div>

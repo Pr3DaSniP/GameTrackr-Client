@@ -2,11 +2,14 @@ import { Component, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
+import { Logo } from '../../../shared/components/logo/logo';
+import { FormField } from '../../../shared/components/form-field/form-field';
+
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, Logo, FormField],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
