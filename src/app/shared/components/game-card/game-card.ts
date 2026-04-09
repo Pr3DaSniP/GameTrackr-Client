@@ -3,11 +3,11 @@ import { UserGame } from '../../../core/services/games';
 import { LucidePencil, LucideX, LucideStar } from '@lucide/angular';
 
 const STATUS_STYLES: Record<string, string> = {
-  Playing:    'bg-indigo-500/50 text-indigo-100 border-indigo-400/70',
-  Completed:  'bg-green-500/50 text-green-100 border-green-400/70',
-  PlanToPlay: 'bg-gray-500/50 text-gray-100 border-gray-400/70',
-  OnHold:     'bg-yellow-500/50 text-yellow-100 border-yellow-400/70',
-  Dropped:    'bg-red-500/50 text-red-100 border-red-400/70',
+  Playing:    'bg-gray-700 text-gray-200 border-gray-600',
+  Completed:  'bg-gray-700 text-gray-200 border-gray-600',
+  PlanToPlay: 'bg-gray-700 text-gray-200 border-gray-600',
+  OnHold:     'bg-gray-700 text-gray-200 border-gray-600',
+  Dropped:    'bg-gray-700 text-gray-200 border-gray-600',
 };
 
 const STATUS_LABELS: Record<string, string> = {
