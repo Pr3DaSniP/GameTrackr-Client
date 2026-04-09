@@ -23,6 +23,7 @@ const STATUS_LABELS: Record<string, string> = {
 })
 export class GameCard {
   @Input({ required: true }) game!: UserGame;
+  @Output() edit = new EventEmitter<UserGame>();
   @Output() remove = new EventEmitter<string>();
 
   get statusStyle() { return STATUS_STYLES[this.game.status] ?? ''; }
@@ -30,5 +31,6 @@ export class GameCard {
   get hours() { return Math.round(this.game.playtimeMinutes / 60); }
   get stars() { return this.game.rating ? '★'.repeat(this.game.rating / 2) : null; }
 
+  onEdit() { this.edit.emit(this.game); }
   onRemove() { this.remove.emit(this.game.id); }
 }

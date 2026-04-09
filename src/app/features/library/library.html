@@ -36,6 +36,7 @@
         @for (game of games(); track game.id) {
           <app-game-card
             [game]="game"
+            (edit)="openEditModal($event)"
             (remove)="removeGame($event)"
           />
         }
@@ -43,4 +44,12 @@
     }
 
   </main>
+
+    @if (selectedGame()) {
+        <app-edit-game-modal
+        [game]="selectedGame()!"
+        (close)="closeEditModal()"
+        (updated)="onGameUpdated($event)"
+        />
+    }
 </div>
