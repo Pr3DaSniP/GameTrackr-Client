@@ -15,7 +15,6 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
   selector: 'app-register',
   imports: [ReactiveFormsModule, RouterLink, Logo, FormField],
   templateUrl: './register.html',
-  styleUrl: './register.css'
 })
 export class Register {
   form: FormGroup;

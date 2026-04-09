@@ -30,7 +30,7 @@ export class AddGameModal {
   constructor(private fb: FormBuilder, private gamesService: GamesService) {
     this.form = this.fb.group({
       status:          ['Playing', Validators.required],
-      rating:          [null],
+      rating:          [-1],
       playtimeMinutes: [0, [Validators.required, Validators.min(0)]],
       notes:           [''],
       startedAt:       [null],
@@ -55,7 +55,7 @@ export class AddGameModal {
       coverUrl:        this.game.coverUrl,
       releasedAt:      this.game.releasedAt,
       status:          this.form.value.status,
-      rating:          this.form.value.rating || null,
+      rating:          this.form.value.rating === -1 ? null : this.form.value.rating,
       playtimeMinutes: this.form.value.playtimeMinutes,
       notes:           this.form.value.notes || null,
       startedAt:       this.form.value.startedAt || null,

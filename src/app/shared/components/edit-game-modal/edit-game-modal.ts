@@ -33,7 +33,7 @@ export class EditGameModal implements OnInit {
     // Pre-fill the form with the current game values
     this.form = this.fb.group({
       status:          [this.game.status, Validators.required],
-      rating:          [this.game.rating ?? 0],
+      rating:          [this.game.rating ?? -1],
       playtimeMinutes: [this.game.playtimeMinutes, [Validators.required, Validators.min(0)]],
       notes:           [this.game.notes ?? ''],
       startedAt:       [this.formatDate(this.game.startedAt)],
@@ -58,7 +58,7 @@ export class EditGameModal implements OnInit {
 
     const request: UpdateUserGameRequest = {
       status:          this.form.value.status,
-      rating:          this.form.value.rating || null,
+      rating:          this.form.value.rating === -1 ? null : this.form.value.rating,
       playtimeMinutes: this.form.value.playtimeMinutes,
       notes:           this.form.value.notes || null,
       startedAt:       this.form.value.startedAt || null,

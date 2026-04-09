@@ -10,7 +10,6 @@ import { FormField } from '../../../shared/components/form-field/form-field';
   selector: 'app-login',
   imports: [ReactiveFormsModule, RouterLink, Logo, FormField],
   templateUrl: './login.html',
-  styleUrl: './login.css'
 })
 export class Login {
   form: FormGroup;

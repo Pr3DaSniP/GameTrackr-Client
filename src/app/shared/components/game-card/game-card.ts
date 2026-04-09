@@ -1,12 +1,13 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { UserGame } from '../../../core/services/games';
+import { LucidePencil, LucideX, LucideStar } from '@lucide/angular';
 
 const STATUS_STYLES: Record<string, string> = {
-  Playing:    'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
-  Completed:  'bg-green-500/20 text-green-300 border-green-500/30',
-  PlanToPlay: 'bg-gray-500/20 text-gray-300 border-gray-500/30',
-  OnHold:     'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
-  Dropped:    'bg-red-500/20 text-red-300 border-red-500/30',
+  Playing:    'bg-indigo-500/50 text-indigo-100 border-indigo-400/70',
+  Completed:  'bg-green-500/50 text-green-100 border-green-400/70',
+  PlanToPlay: 'bg-gray-500/50 text-gray-100 border-gray-400/70',
+  OnHold:     'bg-yellow-500/50 text-yellow-100 border-yellow-400/70',
+  Dropped:    'bg-red-500/50 text-red-100 border-red-400/70',
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -19,7 +20,8 @@ const STATUS_LABELS: Record<string, string> = {
 
 @Component({
   selector: 'app-game-card',
-  templateUrl: './game-card.html'
+  templateUrl: './game-card.html',
+  imports: [LucidePencil, LucideX, LucideStar]
 })
 export class GameCard {
   @Input({ required: true }) game!: UserGame;
@@ -29,7 +31,20 @@ export class GameCard {
   get statusStyle() { return STATUS_STYLES[this.game.status] ?? ''; }
   get statusLabel() { return STATUS_LABELS[this.game.status] ?? this.game.status; }
   get hours() { return Math.round(this.game.playtimeMinutes / 60); }
-  get stars() { return this.game.rating ? '★'.repeat(this.game.rating / 2) : null; }
+  
+  get fullStars(): number[] {
+    if (this.game.rating === null) return [];
+    return Array(Math.round(this.game.rating / 2)).fill(0);
+  }
+
+  get emptyStars(): number[] {
+    if (this.game.rating === null) return [];
+    return Array(5 - Math.round(this.game.rating / 2)).fill(0);
+  }
+
+  get isRated(): boolean {
+    return this.game.rating !== null;
+  }
 
   onEdit() { this.edit.emit(this.game); }
   onRemove() { this.remove.emit(this.game.id); }
