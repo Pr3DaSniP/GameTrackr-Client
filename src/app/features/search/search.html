@@ -97,8 +97,8 @@
 
   <!-- Modal -->
   @if (selectedGame()) {
-    <app-add-game-modal
-      [game]="selectedGame()!"
+    <app-game-form-modal
+      [igdbGame]="selectedGame()"
       (close)="closeModal()"
       (added)="onGameAdded()"
     />

@@ -1,0 +1,138 @@
+import { Component, Input, Output, EventEmitter, OnInit, signal } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { GamesService, GameStatus, AddUserGameRequest, UpdateUserGameRequest, UserGame } from '../../../core/services/games';
+import { IgdbGame } from '../../../core/services/igdb';
+import { DecimalPipe, SlicePipe } from '@angular/common';
+
+@Component({
+  selector: 'app-game-form-modal',
+  imports: [ReactiveFormsModule, SlicePipe, DecimalPipe],
+  templateUrl: './game-form-modal.html'
+})
+export class GameFormModal implements OnInit {
+  // Add mode
+  @Input() igdbGame: IgdbGame | null = null;
+  // Edit mode
+  @Input() userGame: UserGame | null = null;
+
+  @Output() close = new EventEmitter<void>();
+  @Output() added = new EventEmitter<void>();
+  @Output() updated = new EventEmitter<UserGame>();
+
+  form!: FormGroup;
+  isLoading = signal(false);
+  errorMessage = signal<string | null>(null);
+
+  readonly statuses: { value: GameStatus; label: string }[] = [
+    { value: 'PlanToPlay', label: 'Plan to play' },
+    { value: 'Playing',    label: 'Playing' },
+    { value: 'OnHold',     label: 'On hold' },
+    { value: 'Completed',  label: 'Completed' },
+    { value: 'Dropped',    label: 'Dropped' },
+  ];
+
+  // Computed properties for the header
+  get title(): string {
+    return this.igdbGame?.title ?? this.userGame?.title ?? '';
+  }
+
+  get coverUrl(): string | null {
+    return this.igdbGame?.coverUrl ?? this.userGame?.coverUrl ?? null;
+  }
+
+  get releaseYear(): string | null {
+    const date = this.igdbGame?.releasedAt ?? this.userGame?.completedAt;
+    return date ? date.slice(0, 4) : null;
+  }
+
+  get isEditMode(): boolean {
+    return this.userGame !== null;
+  }
+
+  constructor(private fb: FormBuilder, private gamesService: GamesService) {}
+
+  ngOnInit() {
+    this.form = this.fb.group({
+      status:          [this.userGame?.status ?? 'Playing', Validators.required],
+      rating:          [this.userGame?.rating ?? -1],
+      playtimeMinutes: [this.userGame?.playtimeMinutes ?? 0, [Validators.required, Validators.min(0)]],
+      notes:           [this.userGame?.notes ?? ''],
+      startedAt:       [this.formatDate(this.userGame?.startedAt ?? null)],
+      completedAt:     [this.formatDate(this.userGame?.completedAt ?? null)]
+    });
+  }
+
+  private formatDate(date: string | null): string | null {
+    if (!date) return null;
+    return date.split('T')[0];
+  }
+
+  onSubmit() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    const rating = this.form.value.rating === -1 ? null : this.form.value.rating;
+    const notes = this.form.value.notes || null;
+    const startedAt = this.form.value.startedAt || null;
+    const completedAt = this.form.value.completedAt || null;
+
+    if (this.isEditMode) {
+      const request: UpdateUserGameRequest = {
+        status:          this.form.value.status,
+        rating,
+        playtimeMinutes: this.form.value.playtimeMinutes,
+        notes,
+        startedAt,
+        completedAt
+      };
+
+      this.gamesService.updateGame(this.userGame!.id, request).subscribe({
+        next: (updatedGame) => {
+          this.isLoading.set(false);
+          this.updated.emit(updatedGame);
+        },
+        error: () => {
+          this.isLoading.set(false);
+          this.errorMessage.set('Something went wrong. Please try again.');
+        }
+      });
+    } else {
+      const request: AddUserGameRequest = {
+        igdbId:          this.igdbGame!.igdbId,
+        title:           this.igdbGame!.title,
+        coverUrl:        this.igdbGame!.coverUrl,
+        releasedAt:      this.igdbGame!.releasedAt,
+        status:          this.form.value.status,
+        rating,
+        playtimeMinutes: this.form.value.playtimeMinutes,
+        notes,
+        startedAt,
+        completedAt
+      };
+
+      this.gamesService.addGame(request).subscribe({
+        next: () => {
+          this.isLoading.set(false);
+          this.added.emit();
+        },
+        error: (err) => {
+          this.isLoading.set(false);
+          this.errorMessage.set(
+            err.status === 409
+              ? 'This game is already in your library.'
+              : 'Something went wrong. Please try again.'
+          );
+        }
+      });
+    }
+  }
+
+  onClose() {
+    this.close.emit();
+  }
+}

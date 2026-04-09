@@ -3,11 +3,11 @@ import { GamesService, UserGame } from '../../core/services/games';
 import { Navbar } from '../../shared/components/navbar/navbar';
 import { StatsBar } from '../../shared/components/stats-bar/stats-bar';
 import { GameCard } from '../../shared/components/game-card/game-card';
-import { EditGameModal } from '../../shared/components/edit-game-modal/edit-game-modal';
+import { GameFormModal } from '../../shared/components/game-form-modal/game-form-modal';
 
 @Component({
   selector: 'app-library',
-  imports: [Navbar, StatsBar, GameCard, EditGameModal],
+  imports: [Navbar, StatsBar, GameCard, GameFormModal],
   templateUrl: './library.html'
 })
 export class Library implements OnInit {

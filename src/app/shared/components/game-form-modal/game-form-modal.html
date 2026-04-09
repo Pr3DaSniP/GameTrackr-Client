@@ -3,7 +3,6 @@
   class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 px-4"
   (click)="onClose()"
 >
-  <!-- Modal — stop propagation so clicking inside doesn't close -->
   <div
     class="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md shadow-2xl"
     (click)="$event.stopPropagation()"
@@ -11,22 +10,24 @@
     <!-- Header -->
     <div class="flex items-start justify-between p-6 border-b border-gray-800">
       <div class="flex gap-4">
-        @if (game.coverUrl) {
+        @if (coverUrl) {
           <img
-            [src]="game.coverUrl"
-            [alt]="game.title"
+            [src]="coverUrl"
+            [alt]="title"
             class="w-12 h-16 object-cover rounded-lg shrink-0"
           />
         }
         <div>
-          <h2 class="text-white font-semibold text-lg leading-tight">{{ game.title }}</h2>
-          @if (game.releasedAt) {
-            <p class="text-gray-500 text-sm mt-1">
-              {{ game.releasedAt | slice: 0 : 4 }}
-            </p>
-          }
-          @if (game.rating) {
-            <p class="text-yellow-400 text-sm mt-1">★ {{ game.rating | number: '1.0-1' }} / 100</p>
+          <h2 class="text-white font-semibold text-lg leading-tight">{{ title }}</h2>
+          @if (isEditMode) {
+            <p class="text-gray-500 text-sm mt-1">Edit your entry</p>
+          } @else {
+            @if (igdbGame?.releasedAt) {
+              <p class="text-gray-500 text-sm mt-1">{{ igdbGame?.releasedAt | slice:0:4 }}</p>
+            }
+            @if (igdbGame?.rating) {
+              <p class="text-yellow-400 text-sm mt-1">★ {{ igdbGame?.rating | number:'1.0-1' }} / 100</p>
+            }
           }
         </div>
       </div>
@@ -40,10 +41,9 @@
 
     <!-- Form -->
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-6 space-y-4">
+
       @if (errorMessage()) {
-        <div
-          class="px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm"
-        >
+        <div class="px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
           {{ errorMessage() }}
         </div>
       }
@@ -63,14 +63,23 @@
 
       <!-- Rating -->
       <div>
-        <label class="block text-sm font-medium text-gray-300 mb-1.5">
-          Rating
-          @if (form.value.rating >= 0) {
-            <span class="text-indigo-400 ml-1">{{ form.value.rating }} / 10</span>
-          } @else {
-            <span class="text-gray-600 ml-1">Not rated</span>
-          }
-        </label>
+        <div class="flex justify-between">
+          <label class="block text-sm font-medium text-gray-300 mb-1.5">
+            Rating
+            @if (form.value.rating >= 0) {
+              <span class="text-indigo-400 ml-1">{{ form.value.rating }} / 10</span>
+            } @else {
+              <span class="text-gray-600 ml-1">Not rated</span>
+            }
+          </label>
+          <button
+            type="button"
+            (click)="form.get('rating')?.setValue(-1)"
+            class="text-sm text-gray-500 hover:text-red-400 transition whitespace-nowrap mb-1.5"
+          >
+            Reset
+          </button>
+        </div>
         <div class="flex items-center gap-3">
           <input
             type="range"
@@ -80,16 +89,9 @@
             step="1"
             class="flex-1 accent-indigo-500"
           />
-          <button
-            type="button"
-            (click)="form.get('rating')?.setValue(-1)"
-            class="text-xs text-gray-500 hover:text-red-400 transition whitespace-nowrap"
-          >
-            Reset
-          </button>
         </div>
         <div class="flex justify-between text-xs text-gray-600 mt-1">
-          <span>0</span><span>5</span><span>10</span>
+          <span>Not rated</span><span>5</span><span>10</span>
         </div>
       </div>
 
@@ -135,8 +137,7 @@
           rows="3"
           placeholder="Your thoughts..."
           class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white placeholder-gray-500 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        >
-        </textarea>
+        ></textarea>
       </div>
 
       <!-- Actions -->
@@ -153,9 +154,10 @@
           [disabled]="isLoading()"
           class="flex-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-lg transition text-sm"
         >
-          {{ isLoading() ? 'Adding...' : 'Add to library' }}
+          {{ isLoading() ? (isEditMode ? 'Saving...' : 'Adding...') : (isEditMode ? 'Save changes' : 'Add to library') }}
         </button>
       </div>
+
     </form>
   </div>
 </div>

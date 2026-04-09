@@ -42,9 +42,9 @@
   <div class="p-4">
     <h3 class="text-white font-medium text-sm truncate">{{ game.title }}</h3>
 
-    <div class="flex items-center justify-between mt-2">
+    <div class="flex items-center justify-between mt-2 text-xs h-4">
       @if (isRated) {
-        <div class="flex items-center gap-0.5 mt-2">
+        <div class="flex items-center gap-0.5">
           @for (s of fullStars; track $index) {
             <svg lucideStar [size]="12" class="text-yellow-400 fill-yellow-400" />
           }
@@ -53,10 +53,10 @@
           }
         </div>
       } @else {
-        <span class="text-gray-600 text-xs">Not rated</span>
+        <span class="text-gray-600">Not rated</span>
       }
       @if (hours > 0) {
-        <span class="text-gray-500 text-xs">{{ hours }}h played</span>
+        <span class="text-gray-500"> {{ hours }}h played</span>
       }
     </div>
   </div>

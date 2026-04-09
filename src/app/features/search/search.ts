@@ -2,13 +2,14 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IgdbService, IgdbGame } from '../../core/services/igdb';
 import { Navbar } from '../../shared/components/navbar/navbar';
-import { AddGameModal } from '../../shared/components/add-game-modal/add-game-modal';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, catchError, of } from 'rxjs';
 import { DecimalPipe, SlicePipe } from '@angular/common';
+import { GameFormModal } from '../../shared/components/game-form-modal/game-form-modal';
+
 
 @Component({
   selector: 'app-search',
-  imports: [FormsModule, Navbar, AddGameModal, SlicePipe, DecimalPipe],
+  imports: [FormsModule, Navbar, GameFormModal, SlicePipe, DecimalPipe],
   templateUrl: './search.html'
 })
 export class Search {
