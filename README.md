@@ -31,7 +31,7 @@
     ng serve
     ```
 
-The application will start on `http://localhost:3000` (or as configured).
+The application will start on `http://localhost:<PORT>` (as configured).
 
 ## Additional Notes
 
