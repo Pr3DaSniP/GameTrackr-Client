@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
+import { publicGuard } from './core/guards/public-guard';
+
 
 export const routes: Routes = [
   {
@@ -10,12 +12,14 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () =>
-      import('./features/auth/login/login').then(m => m.Login)
+      import('./features/auth/login/login').then(m => m.Login),
+    canActivate: [publicGuard]
   },
   {
     path: 'register',
     loadComponent: () =>
-      import('./features/auth/register/register').then(m => m.Register)
+      import('./features/auth/register/register').then(m => m.Register),
+    canActivate: [publicGuard]
   },
   {
     path: 'library',
