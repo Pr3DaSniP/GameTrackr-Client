@@ -62,7 +62,10 @@
               "buildTarget": "GameTrackr.Client:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "ssl": true
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test"
