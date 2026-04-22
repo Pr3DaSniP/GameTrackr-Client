@@ -3,6 +3,8 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { GamesService, GameStatus, AddUserGameRequest, UpdateUserGameRequest, UserGame } from '../../../core/services/games';
 import { IgdbGame } from '../../../core/services/igdb';
 import { DecimalPipe, SlicePipe } from '@angular/common';
+import { ToastService } from '../../../core/services/toast';
+
 
 @Component({
   selector: 'app-game-form-modal',
@@ -49,7 +51,7 @@ export class GameFormModal implements OnInit {
     return this.userGame !== null;
   }
 
-  constructor(private fb: FormBuilder, private gamesService: GamesService) {}
+  constructor(private fb: FormBuilder, private gamesService: GamesService, private toastService: ToastService) {}
 
   ngOnInit() {
     this.form = this.fb.group({
@@ -94,6 +96,7 @@ export class GameFormModal implements OnInit {
       this.gamesService.updateGame(this.userGame!.id, request).subscribe({
         next: (updatedGame) => {
           this.isLoading.set(false);
+          this.toastService.success('Changes saved!');
           this.updated.emit(updatedGame);
         },
         error: () => {
@@ -118,15 +121,16 @@ export class GameFormModal implements OnInit {
       this.gamesService.addGame(request).subscribe({
         next: () => {
           this.isLoading.set(false);
+          this.toastService.success('Game added to your library!');
           this.added.emit();
         },
-        error: (err) => {
+          error: (err) => {
           this.isLoading.set(false);
-          this.errorMessage.set(
-            err.status === 409
-              ? 'This game is already in your library.'
-              : 'Something went wrong. Please try again.'
-          );
+          const message = err.status === 409
+            ? 'This game is already in your library.'
+            : 'Something went wrong. Please try again.';
+          this.toastService.error(message);
+          this.errorMessage.set(message);
         }
       });
     }

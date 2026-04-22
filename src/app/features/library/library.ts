@@ -7,6 +7,8 @@ import { GameFormModal } from '../../shared/components/game-form-modal/game-form
 import { computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideSearch, LucideX } from '@lucide/angular';
+import { ToastService } from '../../core/services/toast';
+
 
 type SortOption = 'recent' | 'title' | 'rating' | 'playtime';
 
@@ -77,7 +79,7 @@ export class Library implements OnInit {
     return result;
   });
 
-  constructor(private gamesService: GamesService) {}
+  constructor(private gamesService: GamesService, private toastService: ToastService) {}
 
   ngOnInit() {
     this.gamesService.getLibrary().subscribe({
@@ -117,11 +119,18 @@ export class Library implements OnInit {
       games.map(g => g.id === updatedGame.id ? updatedGame : g)
     );
     this.closeEditModal();
+    this.toastService.success('Change saved!');
   }
 
   removeGame(id: string) {
     this.gamesService.removeGame(id).subscribe({
-      next: () => this.games.update(games => games.filter(g => g.id !== id))
+      next: () => {
+        this.games.update(games => games.filter(g => g.id !== id));
+        this.toastService.success('Game removed from your library!');
+      },
+      error: () => {
+        this.toastService.error('Failed to remove the game.');
+      }
     });
   }
 }
