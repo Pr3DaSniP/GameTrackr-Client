@@ -9,6 +9,68 @@
     <!-- Stats -->
     <app-stats-bar [games]="games()" />
 
+    <!-- Filters -->
+    <div class="space-y-3 mb-6">
+
+      <!-- Search -->
+      <div class="relative">
+        <svg lucideSearch [size]="16"
+             class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"/>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          placeholder="Search in your library..."
+          class="w-full bg-gray-900 border border-gray-800 rounded-xl pl-10 pr-10 py-3
+                 text-white placeholder-gray-500 text-sm focus:outline-none
+                 focus:ring-2 focus:ring-indigo-500 transition"
+        />
+        @if (searchQuery) {
+          <button
+            (click)="clearSearch()"
+            class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition">
+            <svg lucideX [size]="16"/>
+          </button>
+        }
+      </div>
+
+      <div class="flex flex-wrap gap-2 items-center justify-between">
+
+        <!-- Status filters -->
+        <div class="flex flex-wrap gap-2">
+          @for (s of statuses; track s.value) {
+            <button
+              (click)="setStatus(s.value)"
+              class="text-xs px-3 py-1.5 rounded-full border transition"
+              [class.bg-indigo-600]="activeStatus() === s.value"
+              [class.border-indigo-500]="activeStatus() === s.value"
+              [class.text-white]="activeStatus() === s.value"
+              [class.bg-gray-900]="activeStatus() !== s.value"
+              [class.border-gray-700]="activeStatus() !== s.value"
+              [class.text-gray-400]="activeStatus() !== s.value"
+            >
+              {{ s.label }}
+            </button>
+          }
+        </div>
+
+         <!-- Sort -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-gray-500">Sort by</span>
+          <select
+            [value]="activeSort()"
+            (change)="setSort($any($event.target).value)"
+            class="bg-gray-900 border border-gray-800 rounded-lg px-3 py-1.5
+                   text-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            @for (s of sorts; track s.value) {
+              <option [value]="s.value">{{ s.label }}</option>
+            }
+          </select>
+        </div>
+
+      </div>
+    </div>
+
+
     <!-- Loading -->
     @if (isLoading()) {
       <div class="text-center text-gray-500 py-20">Loading...</div>
@@ -27,10 +89,22 @@
       </div>
     }
 
+    <!-- Empty filtered results -->
+    @if (!isLoading() && games().length > 0 && filteredGames().length === 0) {
+      <div class="text-center py-20">
+        <p class="text-gray-500">No games match your filters.</p>
+        <button
+          (click)="clearSearch(); setStatus('All')"
+          class="text-indigo-400 hover:text-indigo-300 text-sm mt-2 transition">
+          Clear filters
+        </button>
+      </div>
+    }
+
     <!-- Games grid -->
-    @if (games().length > 0) {
+    @if (filteredGames().length > 0) {
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-        @for (game of games(); track game.id) {
+        @for (game of filteredGames(); track game.id) {
           <app-game-card
             [game]="game"
             (edit)="openEditModal($event)"
@@ -42,11 +116,6 @@
   </main>
 
   @if (selectedGame()) {
-    <!-- <app-edit-game-modal
-        [game]="selectedGame()!"
-        (close)="closeEditModal()"
-        (updated)="onGameUpdated($event)"
-        /> -->
     <app-game-form-modal
       [userGame]="selectedGame()"
       (close)="closeEditModal()"
