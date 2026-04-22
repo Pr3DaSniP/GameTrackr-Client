@@ -24,7 +24,7 @@ export class Library implements OnInit {
   selectedGame = signal<UserGame | null>(null);
 
   // Filters
-  searchQuery = '';
+  searchQuery = signal<string>('');
   activeStatus = signal<GameStatus | 'All'>('All');
   activeSort = signal<SortOption>('recent');
 
@@ -53,8 +53,8 @@ export class Library implements OnInit {
     }
 
     // Filter by search query
-    if (this.searchQuery.trim()) {
-      const q = this.searchQuery.toLowerCase();
+    if (this.searchQuery().trim()) {
+      const q = this.searchQuery().toLowerCase();
       result = result.filter(g => g.title.toLowerCase().includes(q));
     }
 
@@ -103,7 +103,7 @@ export class Library implements OnInit {
   }
 
   clearSearch() {
-    this.searchQuery = '';
+    this.searchQuery.set('');
   }
 
   openEditModal(game: UserGame) {
