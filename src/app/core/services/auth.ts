@@ -66,4 +66,12 @@ export class AuthService {
     const stored = localStorage.getItem(this.userKey);
     return stored ? JSON.parse(stored) : null;
   }
+
+  updateCurrentUser(updates: Partial<AuthUser>) {
+    const current = this.currentUser();
+    if (!current) return;
+    const updated = { ...current, ...updates };
+    this.currentUser.set(updated);
+    localStorage.setItem(this.userKey, JSON.stringify(updated));
+  }
 }

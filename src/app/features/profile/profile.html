@@ -1,0 +1,273 @@
+<div class="min-h-screen bg-gray-950">
+  <app-navbar />
+
+  <main class="max-w-6xl mx-auto px-6 py-8">
+
+    @if (isLoading()) {
+      <div class="text-center text-gray-500 py-20">Loading...</div>
+    }
+
+    @if (!isLoading() && profile()) {
+      <!-- Header -->
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-8 mb-6 flex items-center gap-6">
+        <!-- Avatar -->
+        <div class="relative shrink-0">
+          @if (profile()?.avatarUrl) {
+            <img [src]="profile()?.avatarUrl" [alt]="profile()?.username"
+                 class="w-20 h-20 rounded-full object-cover border-2 border-gray-700"/>
+          } @else {
+            <div class="w-20 h-20 rounded-full bg-indigo-600 flex items-center justify-center
+                        text-white text-2xl font-bold border-2 border-indigo-500">
+              {{ avatarInitial }}
+            </div>
+          }
+        </div>
+
+        <!-- Info -->
+        <div class="flex-1">
+          <h1 class="text-2xl font-bold text-white">{{ profile()?.username }}</h1>
+          <p class="text-gray-500 text-sm mt-1">{{ profile()?.email }}</p>
+          <p class="text-gray-600 text-xs mt-1">Member since {{ memberSince }}</p>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="hidden sm:flex gap-6 text-center">
+          <div>
+            <p class="text-2xl font-bold text-white">{{ profile()?.stats?.totalGames }}</p>
+            <p class="text-xs text-gray-500 mt-1">Games</p>
+          </div>
+          <div>
+            <p class="text-2xl font-bold text-yellow-400">{{ profile()?.stats?.totalHours }}h</p>
+            <p class="text-xs text-gray-500 mt-1">Played</p>
+          </div>
+          <div>
+            @if (profile()?.stats?.averageRating) {
+              <p class="text-2xl font-bold text-indigo-400">{{ profile()?.stats?.averageRating | number:'1.0-1' }}</p>
+            } @else {
+              <p class="text-2xl font-bold text-gray-600">—</p>
+            }
+            <p class="text-xs text-gray-500 mt-1">Avg rating</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left column -->
+        <div class="lg:col-span-2 space-y-6">
+
+          <!-- Status breakdown -->
+          <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+            <h2 class="text-white font-semibold mb-4">Library breakdown</h2>
+            <div class="space-y-3">
+              @for (item of [
+                { label: 'Playing', value: profile()?.stats?.playing, color: 'bg-indigo-500' },
+                { label: 'Completed', value: profile()?.stats?.completed, color: 'bg-green-500' },
+                { label: 'Plan to play', value: profile()?.stats?.planToPlay, color: 'bg-gray-500' },
+                { label: 'On hold', value: profile()?.stats?.onHold, color: 'bg-yellow-500' },
+                { label: 'Dropped', value: profile()?.stats?.dropped, color: 'bg-red-500' }
+              ]; track item.label) {
+                <div class="flex items-center gap-3">
+                  <span class="text-gray-400 text-sm w-24">{{ item.label }}</span>
+                  <div class="flex-1 bg-gray-800 rounded-full h-2">
+                    <div
+                      class="h-2 rounded-full {{ item.color }}"
+                      [style.width.%]="profile()?.stats?.totalGames
+                        ? (item.value! / profile()!.stats.totalGames) * 100
+                        : 0">
+                    </div>
+                  </div>
+                  <span class="text-gray-400 text-sm w-6 text-right">{{ item.value }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Favorites -->
+          @if (favorites().length > 0) {
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+              <h2 class="text-white font-semibold mb-4">Top rated games</h2>
+              <div class="space-y-3">
+                @for (game of favorites(); track game.id; let i = $index) {
+                  <div class="flex items-center gap-3">
+                    <span class="text-gray-600 text-sm w-4">{{ i + 1 }}</span>
+                    @if (game.coverUrl) {
+                      <img [src]="game.coverUrl" [alt]="game.title"
+                           class="w-8 h-10 object-cover rounded"/>
+                    }
+                    <span class="text-white text-sm flex-1 truncate">{{ game.title }}</span>
+                    <div class="flex items-center gap-1">
+                      <svg lucideStar [size]="12" class="text-yellow-400 fill-yellow-400"/>
+                      <span class="text-yellow-400 text-sm">{{ game.rating }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Recent -->
+          @if (recent().length > 0) {
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+              <h2 class="text-white font-semibold mb-4">Recently updated</h2>
+              <div class="space-y-3">
+                @for (game of recent(); track game.id) {
+                  <div class="flex items-center gap-3">
+                    @if (game.coverUrl) {
+                      <img [src]="game.coverUrl" [alt]="game.title"
+                           class="w-8 h-10 object-cover rounded"/>
+                    }
+                    <div class="flex-1 min-w-0">
+                      <p class="text-white text-sm truncate">{{ game.title }}</p>
+                      <p class="text-gray-500 text-xs">{{ game.updatedAt | date:'mediumDate' }}</p>
+                    </div>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-gray-800 text-gray-400">
+                      {{ game.status }}
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+        </div>
+
+        <!-- Right column — Settings -->
+        <div class="space-y-4">
+
+          <!-- Tabs -->
+          <div class="flex gap-2">
+            <button
+              (click)="activeTab.set('profile')"
+              class="flex-1 text-sm py-2 rounded-lg transition"
+              [class.bg-indigo-600]="activeTab() === 'profile'"
+              [class.text-white]="activeTab() === 'profile'"
+              [class.bg-gray-800]="activeTab() !== 'profile'"
+              [class.text-gray-400]="activeTab() !== 'profile'"
+            >
+              Profile
+            </button>
+            <button
+              (click)="activeTab.set('password')"
+              class="flex-1 text-sm py-2 rounded-lg transition"
+              [class.bg-indigo-600]="activeTab() === 'password'"
+              [class.text-white]="activeTab() === 'password'"
+              [class.bg-gray-800]="activeTab() !== 'password'"
+              [class.text-gray-400]="activeTab() !== 'password'"
+            >
+              Password
+            </button>
+          </div>
+
+          <!-- Profile form -->
+          @if (activeTab() === 'profile' && profileForm) {
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+              <h2 class="text-white font-semibold mb-4">Edit profile</h2>
+              <form [formGroup]="profileForm" (ngSubmit)="onUpdateProfile()" class="space-y-4">
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-300 mb-1.5">Username</label>
+                  <input
+                    type="text"
+                    formControlName="username"
+                    class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5
+                           text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-300 mb-1.5">Avatar URL</label>
+                  <input
+                    type="text"
+                    formControlName="avatarUrl"
+                    placeholder="https://..."
+                    class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5
+                           text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <p class="text-gray-600 text-xs mt-1">
+                    Try
+                    <a href="https://dicebear.com" target="_blank"
+                       class="text-indigo-400 hover:text-indigo-300">dicebear.com</a>
+                    for free avatars
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  [disabled]="isProfileLoading()"
+                  class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50
+                         text-white font-semibold py-2.5 rounded-lg transition text-sm">
+                  {{ isProfileLoading() ? 'Saving...' : 'Save changes' }}
+                </button>
+
+              </form>
+            </div>
+          }
+
+          <!-- Password form -->
+          @if (activeTab() === 'password') {
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+              <h2 class="text-white font-semibold mb-4">Change password</h2>
+              <form [formGroup]="passwordForm" (ngSubmit)="onUpdatePassword()" class="space-y-4">
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-300 mb-1.5">Current password</label>
+                  <input
+                    type="password"
+                    formControlName="currentPassword"
+                    class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5
+                           text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    [class.border-red-500]="currentPassword.invalid && currentPassword.touched"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-300 mb-1.5">New password</label>
+                  <input
+                    type="password"
+                    formControlName="newPassword"
+                    class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5
+                           text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    [class.border-red-500]="newPassword.invalid && newPassword.touched"
+                  />
+                  @if (newPassword.invalid && newPassword.touched) {
+                    <p class="text-red-400 text-xs mt-1">
+                      @if (newPassword.hasError('required')) { Required. }
+                      @else if (newPassword.hasError('minlength')) { At least 8 characters. }
+                      @else { Must include uppercase, lowercase, number and special character. }
+                    </p>
+                  }
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-300 mb-1.5">Confirm new password</label>
+                  <input
+                    type="password"
+                    formControlName="confirmPassword"
+                    class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5
+                           text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    [class.border-red-500]="confirmPassword.touched && passwordForm.hasError('passwordMismatch')"
+                  />
+                  @if (confirmPassword.touched && passwordForm.hasError('passwordMismatch')) {
+                    <p class="text-red-400 text-xs mt-1">Passwords do not match.</p>
+                  }
+                </div>
+
+                <button
+                  type="submit"
+                  [disabled]="isPasswordLoading()"
+                  class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50
+                         text-white font-semibold py-2.5 rounded-lg transition text-sm">
+                  {{ isPasswordLoading() ? 'Updating...' : 'Update password' }}
+                </button>
+
+              </form>
+            </div>
+          }
+
+        </div>
+      </div>
+    }
+
+  </main>
+</div>

@@ -34,6 +34,11 @@ export const routes: Routes = [
     canActivate: [authGuard]  // protected route
   },
   {
+    path: 'profile',
+    loadComponent: () => import('./features/profile/profile').then(m => m.Profile),
+    canActivate: [authGuard] // protected route
+  },
+  {
     path: '**',
     redirectTo: 'library'
   }
