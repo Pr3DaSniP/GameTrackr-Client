@@ -157,6 +157,16 @@
             >
               Password
             </button>
+            <button
+              (click)="activeTab.set('steam')"
+              class="flex-1 text-sm py-2 rounded-lg transition"
+              [class.bg-indigo-600]="activeTab() === 'steam'"
+              [class.text-white]="activeTab() === 'steam'"
+              [class.bg-gray-800]="activeTab() !== 'steam'"
+              [class.text-gray-400]="activeTab() !== 'steam'"
+            >
+              Steam
+            </button>
           </div>
 
           <!-- Profile form -->
@@ -200,6 +210,46 @@
                   {{ isProfileLoading() ? 'Saving...' : 'Save changes' }}
                 </button>
 
+                <!-- Danger zone -->
+                <div class="mt-6 pt-6 border-t border-gray-800">
+                  <h3 class="text-red-400 text-sm font-medium mb-3">Danger zone</h3>
+
+                  @if (!showDeleteConfirm()) {
+                    <button
+                      type="button"
+                      (click)="showDeleteConfirm.set(true)"
+                      class="w-full bg-red-900/20 hover:bg-red-900/40 border border-red-800
+                            hover:border-red-600 text-red-400 font-medium py-2.5
+                            rounded-lg transition text-sm">
+                      Delete my account
+                    </button>
+                  } @else {
+                    <div class="bg-red-900/20 border border-red-800 rounded-lg p-4 space-y-3">
+                      <p class="text-red-300 text-sm font-medium">Are you sure?</p>
+                      <p class="text-gray-400 text-xs">
+                        This will permanently delete your account, your library and all your data.
+                        This action cannot be undone.
+                      </p>
+                      <div class="flex gap-2">
+                        <button
+                          type="button"
+                          (click)="showDeleteConfirm.set(false)"
+                          class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300
+                                font-medium py-2 rounded-lg transition text-sm">
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          (click)="deleteAccount()"
+                          [disabled]="isDeleting()"
+                          class="flex-1 bg-red-600 hover:bg-red-500 disabled:opacity-50
+                                text-white font-semibold py-2 rounded-lg transition text-sm">
+                          {{ isDeleting() ? 'Deleting...' : 'Yes, delete' }}
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
               </form>
             </div>
           }
@@ -262,6 +312,84 @@
                 </button>
 
               </form>
+            </div>
+          }
+
+
+          <!-- Steam tab -->
+          @if (activeTab() === 'steam') {
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
+
+              <div class="flex items-center gap-3">
+                <img src="https://store.steampowered.com/favicon.ico" class="w-5 h-5"/>
+                <h2 class="text-white font-semibold">Steam</h2>
+              </div>
+
+              @if (profile()?.steamId) {
+                <!-- Connected -->
+                <div class="bg-green-900/30 border border-green-700/50 rounded-lg px-4 py-3">
+                  <p class="text-green-400 text-sm font-medium">Connected</p>
+                  <p class="text-gray-400 text-xs mt-0.5">SteamID: {{ profile()?.steamId }}</p>
+                </div>
+
+                <!-- Import -->
+                <div class="space-y-3">
+                  <button
+                    (click)="importSteamGames()"
+                    [disabled]="isImporting()"
+                    class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50
+                          text-white font-semibold py-2.5 rounded-lg transition text-sm">
+                    {{ isImporting() ? 'Importing...' : 'Import Steam games' }}
+                  </button>
+
+                  @if (importResult()) {
+                    <div class="bg-gray-800 rounded-lg px-4 py-3 text-sm space-y-1">
+                      <p class="text-green-400">✓ {{ importResult()?.imported }} imported</p>
+                      <p class="text-gray-500">→ {{ importResult()?.skipped }} already in library</p>
+                      @if (importResult()?.failed) {
+                        <p class="text-red-400">✕ {{ importResult()?.failed }} failed</p>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Disconnect -->
+                <button
+                  (click)="disconnectSteam()"
+                  class="w-full bg-gray-800 hover:bg-red-900/50 border border-gray-700
+                        hover:border-red-700 text-gray-400 hover:text-red-400
+                        font-medium py-2.5 rounded-lg transition text-sm">
+                  Disconnect Steam
+                </button>
+
+              } @else {
+                <!-- Not connected -->
+                <p class="text-gray-500 text-sm">
+                  Link your Steam account to import your games and achievements automatically.
+                </p>
+                <p class="text-gray-600 text-xs">
+                  Your Steam profile must be public.
+                </p>
+
+                <div class="space-y-2">
+                  <input
+                    type="text"
+                    [(ngModel)]="steamId"
+                    placeholder="Your SteamID (e.g. 76561198xxxxxxxxx)"
+                    class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5
+                          text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <button
+                    (click)="connectSteam()"
+                    [disabled]="isConnectingSteam() || !steamId.trim()"
+                    class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50
+                          disabled:cursor-not-allowed text-white font-semibold
+                          py-2.5 rounded-lg transition text-sm">
+                    {{ isConnectingSteam() ? 'Connecting...' : 'Connect Steam' }}
+                  </button>
+                </div>
+              }
+
             </div>
           }
 

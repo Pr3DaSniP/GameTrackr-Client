@@ -4,6 +4,7 @@ import { environment } from '../../../environments/environment';
 
 export interface IgdbGame {
   igdbId: number;
+  steamAppId: number | null;
   title: string;
   coverUrl: string | null;
   releasedAt: string | null;

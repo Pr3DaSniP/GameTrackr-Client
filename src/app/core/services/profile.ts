@@ -19,6 +19,7 @@ export interface Profile {
   username: string;
   email: string;
   avatarUrl: string | null;
+  steamId: string | null;
   createdAt: string;
   stats: ProfileStats;
 }
@@ -57,5 +58,9 @@ export class ProfileService {
 
   getRecent() {
     return this.http.get<UserGame[]>(`${this.url}/recent`);
+  }
+
+  deleteAccount() {
+    return this.http.delete(`${this.url}/me`);
   }
 }

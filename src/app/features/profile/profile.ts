@@ -1,5 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors, FormsModule } from '@angular/forms';
 import { ProfileService, Profile as UserProfile } from '../../core/services/profile';
 import { UserGame } from '../../core/services/games';
 import { ToastService } from '../../core/services/toast';
@@ -7,6 +7,7 @@ import { AuthService } from '../../core/services/auth';
 import { Navbar } from '../../shared/components/navbar/navbar';
 import { LucideStar } from '@lucide/angular';
 import { DecimalPipe, DatePipe } from '@angular/common';
+import { SteamImportResult, SteamService } from '../../core/services/steam.js';
 
 function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
   const password = control.get('newPassword')?.value;
@@ -16,7 +17,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, Navbar, DecimalPipe, DatePipe, LucideStar],
+  imports: [ReactiveFormsModule, Navbar, DecimalPipe, DatePipe, LucideStar, FormsModule],
   templateUrl: './profile.html'
 })
 export class Profile implements OnInit {
@@ -24,17 +25,26 @@ export class Profile implements OnInit {
   favorites = signal<UserGame[]>([]);
   recent = signal<UserGame[]>([]);
   isLoading = signal(true);
-  activeTab = signal<'profile' | 'password'>('profile');
+  activeTab = signal<'profile' | 'password' | 'steam'>('profile');
 
   profileForm!: FormGroup;
   passwordForm!: FormGroup;
   isProfileLoading = signal(false);
   isPasswordLoading = signal(false);
 
+  steamId = '';
+  isConnectingSteam = signal(false);
+  isImporting = signal(false);
+  importResult = signal<SteamImportResult | null>(null);
+
+  showDeleteConfirm = signal(false);
+  isDeleting = signal(false);
+
   constructor(
     private profileService: ProfileService,
     private authService: AuthService,
     private toastService: ToastService,
+    private steamService: SteamService,
     private fb: FormBuilder
   ) {}
 
@@ -50,6 +60,66 @@ export class Profile implements OnInit {
       ]],
       confirmPassword: ['', Validators.required]
     }, { validators: passwordMatchValidator });
+  }
+
+  connectSteam() {
+    if (!this.steamId.trim()) return;
+    this.isConnectingSteam.set(true);
+
+    this.steamService.connect(this.steamId.trim()).subscribe({
+      next: () => {
+        this.isConnectingSteam.set(false);
+        this.toastService.success('Steam account connected!');
+        this.loadProfile(); // refresh profile
+      },
+      error: (err) => {
+        this.isConnectingSteam.set(false);
+        this.toastService.error(err.error ?? 'Failed to connect Steam account.');
+      }
+    });
+  }
+
+  disconnectSteam() {
+    this.steamService.disconnect().subscribe({
+      next: () => {
+        this.toastService.success('Steam account disconnected.');
+        this.loadProfile();
+      },
+      error: () => this.toastService.error('Failed to disconnect Steam account.')
+    });
+  }
+
+  importSteamGames() {
+    this.isImporting.set(true);
+    this.importResult.set(null);
+
+    this.steamService.importGames().subscribe({
+      next: (result) => {
+        this.isImporting.set(false);
+        this.importResult.set(result);
+        this.toastService.success(`Imported ${result.imported} games from Steam!`);
+      },
+      error: () => {
+        this.isImporting.set(false);
+        this.toastService.error('Failed to import Steam games.');
+      }
+    });
+  }
+
+  deleteAccount() {
+    this.isDeleting.set(true);
+
+    this.profileService.deleteAccount().subscribe({
+      next: () => {
+        this.isDeleting.set(false);
+        this.toastService.info('Your account has been deleted.');
+        this.authService.clearSession();
+      },
+      error: () => {
+        this.isDeleting.set(false);
+        this.toastService.error('Failed to delete account.');
+      }
+    });
   }
 
   loadProfile() {

@@ -107,6 +107,7 @@ export class GameFormModal implements OnInit {
     } else {
       const request: AddUserGameRequest = {
         igdbId:          this.igdbGame!.igdbId,
+        steamAppId:      this.igdbGame!.steamAppId ?? null,
         title:           this.igdbGame!.title,
         coverUrl:        this.igdbGame!.coverUrl,
         releasedAt:      this.igdbGame!.releasedAt,

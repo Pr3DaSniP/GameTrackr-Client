@@ -74,4 +74,11 @@ export class AuthService {
     this.currentUser.set(updated);
     localStorage.setItem(this.userKey, JSON.stringify(updated));
   }
+
+  clearSession() {
+    localStorage.removeItem(this.userKey);
+    this.isAuthenticated.set(false);
+    this.currentUser.set(null);
+    this.router.navigate(['/login']);
+  }
 }

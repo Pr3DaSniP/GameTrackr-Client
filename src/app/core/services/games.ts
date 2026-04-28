@@ -19,7 +19,8 @@ export interface UserGame {
 }
 
 export interface AddUserGameRequest {
-  igdbId: number;
+  igdbId: number | null;
+  steamAppId: number | null;
   title: string;
   coverUrl: string | null;
   releasedAt: string | null;
