@@ -6,8 +6,7 @@ import { publicGuard } from './core/guards/public-guard';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'library',
-    pathMatch: 'full'
+    loadComponent: () => import('./features/landing/landing').then(m => m.Landing),
   },
   {
     path: 'login',
