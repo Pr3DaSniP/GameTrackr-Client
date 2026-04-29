@@ -10,7 +10,7 @@
     <div class="flex items-start justify-between p-6 border-b border-gray-800 shrink-0">
       <div class="flex gap-4">
         @if (coverUrl) {
-          <img [src]="coverUrl" [alt]="title" class="w-12 h-16 object-cover rounded-lg shrink-0"/>
+          <img [src]="coverUrl" [alt]="title" class="w-12 h-16 object-cover rounded-lg shrink-0"  (error)="$any($event.target).src='/no_cover.svg'" />
         }
         <div>
           <h2 class="text-white font-semibold text-lg leading-tight">{{ title }}</h2>

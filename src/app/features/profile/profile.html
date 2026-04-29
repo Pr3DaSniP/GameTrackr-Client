@@ -14,7 +14,7 @@
         <div class="relative shrink-0">
           @if (profile()?.avatarUrl) {
             <img [src]="profile()?.avatarUrl" [alt]="profile()?.username"
-                 class="w-20 h-20 rounded-full object-cover border-2 border-gray-700"/>
+                 class="w-20 h-20 rounded-full object-cover border-2 border-gray-700"  (error)="$any($event.target).src='/no_cover.svg'" />
           } @else {
             <div class="w-20 h-20 rounded-full bg-indigo-600 flex items-center justify-center
                         text-white text-2xl font-bold border-2 border-indigo-500">
