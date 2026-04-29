@@ -16,6 +16,8 @@ export interface UserGame {
   startedAt: string | null;
   completedAt: string | null;
   updatedAt: string;
+  steamAppId: number | null;
+  igdbId: number | null;
 }
 
 export interface AddUserGameRequest {

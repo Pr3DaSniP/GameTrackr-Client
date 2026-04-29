@@ -1,21 +1,16 @@
-<!-- Backdrop -->
 <div
   class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 px-4"
   (click)="onClose()"
 >
   <div
-    class="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md shadow-2xl"
+    class="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md shadow-2xl max-h-[90vh] flex flex-col"
     (click)="$event.stopPropagation()"
   >
     <!-- Header -->
-    <div class="flex items-start justify-between p-6 border-b border-gray-800">
+    <div class="flex items-start justify-between p-6 border-b border-gray-800 shrink-0">
       <div class="flex gap-4">
         @if (coverUrl) {
-          <img
-            [src]="coverUrl"
-            [alt]="title"
-            class="w-12 h-16 object-cover rounded-lg shrink-0"
-          />
+          <img [src]="coverUrl" [alt]="title" class="w-12 h-16 object-cover rounded-lg shrink-0"/>
         }
         <div>
           <h2 class="text-white font-semibold text-lg leading-tight">{{ title }}</h2>
@@ -31,133 +26,196 @@
           }
         </div>
       </div>
-      <button
-        (click)="onClose()"
-        class="text-gray-500 hover:text-white transition text-xl leading-none"
-      >
-        ✕
-      </button>
+      <button (click)="onClose()" class="text-gray-500 hover:text-white transition text-xl leading-none">✕</button>
     </div>
 
-    <!-- Form -->
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-6 space-y-4">
+    <!-- Tabs — only in edit mode with Steam -->
+    @if (isEditMode && hasSteamAchievements) {
+      <div class="flex border-b border-gray-800 shrink-0">
+        <button
+          (click)="switchTab('details')"
+          class="flex-1 text-sm py-3 transition border-b-2"
+          [class.border-indigo-500]="activeTab() === 'details'"
+          [class.text-white]="activeTab() === 'details'"
+          [class.border-transparent]="activeTab() !== 'details'"
+          [class.text-gray-500]="activeTab() !== 'details'"
+        >
+          Details
+        </button>
+        <button
+          (click)="switchTab('achievements')"
+          class="flex-1 text-sm py-3 transition border-b-2"
+          [class.border-indigo-500]="activeTab() === 'achievements'"
+          [class.text-white]="activeTab() === 'achievements'"
+          [class.border-transparent]="activeTab() !== 'achievements'"
+          [class.text-gray-500]="activeTab() !== 'achievements'"
+        >
+          Achievements
+          @if (achievements().length > 0) {
+            <span class="ml-1 text-xs text-gray-500">
+              ({{ achievements().length }})
+            </span>
+          }
+        </button>
+      </div>
+    }
 
-      @if (errorMessage()) {
-        <div class="px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
-          {{ errorMessage() }}
+    <!-- Content -->
+    <div class="overflow-y-auto flex-1">
+
+      <!-- Details tab -->
+      @if (activeTab() === 'details') {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-6 space-y-4">
+
+          @if (errorMessage()) {
+            <div class="px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
+              {{ errorMessage() }}
+            </div>
+          }
+
+          <!-- Status -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1.5">Status</label>
+            <select formControlName="status" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              @for (s of statuses; track s.value) {
+                <option [value]="s.value">{{ s.label }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Rating -->
+          <div>
+            <div class="flex justify-between">
+              <label class="block text-sm font-medium text-gray-300 mb-1.5">
+                Rating
+                @if (form.value.rating >= 0) {
+                  <span class="text-indigo-400 ml-1">{{ form.value.rating }} / 10</span>
+                } @else {
+                  <span class="text-gray-600 ml-1">Not rated</span>
+                }
+              </label>
+              <button type="button" (click)="form.get('rating')?.setValue(-1)"
+                      class="text-sm text-gray-500 hover:text-red-400 transition whitespace-nowrap mb-1.5">
+                Reset
+              </button>
+            </div>
+            <input type="range" formControlName="rating" min="-1" max="10" step="1" class="w-full accent-indigo-500"/>
+            <div class="flex justify-between text-xs text-gray-600 mt-1">
+              <span>Not rated</span><span>5</span><span>10</span>
+            </div>
+          </div>
+
+          <!-- Playtime -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1.5">Time played (minutes)</label>
+            <input type="number" formControlName="playtimeMinutes" min="0" placeholder="0"
+                   class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+          </div>
+
+          <!-- Dates -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1.5">Started</label>
+              <input type="date" formControlName="startedAt"
+                     class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-1.5">Completed</label>
+              <input type="date" formControlName="completedAt"
+                     class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-1.5">Notes</label>
+            <textarea formControlName="notes" rows="3" placeholder="Your thoughts..."
+                      class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white placeholder-gray-500 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex gap-3 pt-2">
+            <button type="button" (click)="onClose()"
+                    class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300 font-medium py-2.5 rounded-lg transition text-sm">
+              Cancel
+            </button>
+            <button type="submit" [disabled]="isLoading()"
+                    class="flex-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-lg transition text-sm">
+              {{ isLoading() ? (isEditMode ? 'Saving...' : 'Adding...') : (isEditMode ? 'Save changes' : 'Add to library') }}
+            </button>
+          </div>
+
+        </form>
+      }
+
+      <!-- Achievements tab -->
+      @if (activeTab() === 'achievements') {
+        <div class="p-6">
+
+          @if (isLoadingAchievements()) {
+            <div class="text-center text-gray-500 py-10">Loading achievements...</div>
+          }
+
+          @if (!isLoadingAchievements() && achievements().length === 0) {
+            <div class="text-center text-gray-500 py-10">No achievements found.</div>
+          }
+
+          @if (achievements().length > 0) {
+            <!-- Progress bar -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between text-sm mb-1">
+                <span class="text-gray-400">Progress</span>
+                <div class="flex items-center gap-3">
+                  <span class="text-white font-medium">
+                    {{ achievements() | achievedCount }} / {{ achievements().length }}
+                  </span>
+                  <button
+                    type="button"
+                    (click)="refreshAchievements()"
+                    class="text-xs text-gray-500 hover:text-white transition">
+                    ↻ Refresh
+                  </button>
+                </div>
+              </div>
+              <div class="bg-gray-800 rounded-full h-2">
+                <div class="bg-indigo-500 h-2 rounded-full transition-all"
+                    [style.width.%]="((achievements() | achievedCount) / achievements().length) * 100">
+                </div>
+              </div>
+            </div>
+
+            <!-- Achievement list -->
+            <div class="space-y-2">
+              @for (achievement of achievements(); track achievement.apiName) {
+                <div class="flex items-center gap-3 p-3 rounded-lg"
+                     [class.bg-gray-800]="achievement.achieved"
+                     [class.bg-gray-900]="!achievement.achieved"
+                     [class.opacity-50]="!achievement.achieved">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                       [class.bg-yellow-500]="achievement.achieved"
+                       [class.bg-gray-700]="!achievement.achieved">
+                    <svg lucideTrophy [size]="14"
+                         [class.text-white]="achievement.achieved"
+                         [class.text-gray-500]="!achievement.achieved"/>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-white text-sm font-medium truncate">{{ achievement.name }}</p>
+                    @if (achievement.description) {
+                      <p class="text-gray-500 text-xs truncate">{{ achievement.description }}</p>
+                    }
+                    @if (achievement.achieved && achievement.unlockTime) {
+                      <p class="text-green-500 text-xs mt-0.5">
+                        Unlocked {{ achievement.unlockTime | date:'mediumDate' }}
+                      </p>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
         </div>
       }
 
-      <!-- Status -->
-      <div>
-        <label class="block text-sm font-medium text-gray-300 mb-1.5">Status</label>
-        <select
-          formControlName="status"
-          class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        >
-          @for (s of statuses; track s.value) {
-            <option [value]="s.value">{{ s.label }}</option>
-          }
-        </select>
-      </div>
-
-      <!-- Rating -->
-      <div>
-        <div class="flex justify-between">
-          <label class="block text-sm font-medium text-gray-300 mb-1.5">
-            Rating
-            @if (form.value.rating >= 0) {
-              <span class="text-indigo-400 ml-1">{{ form.value.rating }} / 10</span>
-            } @else {
-              <span class="text-gray-600 ml-1">Not rated</span>
-            }
-          </label>
-          <button
-            type="button"
-            (click)="form.get('rating')?.setValue(-1)"
-            class="text-sm text-gray-500 hover:text-red-400 transition whitespace-nowrap mb-1.5"
-          >
-            Reset
-          </button>
-        </div>
-        <div class="flex items-center gap-3">
-          <input
-            type="range"
-            formControlName="rating"
-            min="-1"
-            max="10"
-            step="1"
-            class="flex-1 accent-indigo-500"
-          />
-        </div>
-        <div class="flex justify-between text-xs text-gray-600 mt-1">
-          <span>Not rated</span><span>5</span><span>10</span>
-        </div>
-      </div>
-
-      <!-- Playtime -->
-      <div>
-        <label class="block text-sm font-medium text-gray-300 mb-1.5">
-          Time played (minutes)
-        </label>
-        <input
-          type="number"
-          formControlName="playtimeMinutes"
-          min="0"
-          placeholder="0"
-          class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        />
-      </div>
-
-      <!-- Dates -->
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-sm font-medium text-gray-300 mb-1.5">Started</label>
-          <input
-            type="date"
-            formControlName="startedAt"
-            class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-300 mb-1.5">Completed</label>
-          <input
-            type="date"
-            formControlName="completedAt"
-            class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-        </div>
-      </div>
-
-      <!-- Notes -->
-      <div>
-        <label class="block text-sm font-medium text-gray-300 mb-1.5">Notes</label>
-        <textarea
-          formControlName="notes"
-          rows="3"
-          placeholder="Your thoughts..."
-          class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white placeholder-gray-500 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        ></textarea>
-      </div>
-
-      <!-- Actions -->
-      <div class="flex gap-3 pt-2">
-        <button
-          type="button"
-          (click)="onClose()"
-          class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300 font-medium py-2.5 rounded-lg transition text-sm"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          [disabled]="isLoading()"
-          class="flex-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-lg transition text-sm"
-        >
-          {{ isLoading() ? (isEditMode ? 'Saving...' : 'Adding...') : (isEditMode ? 'Save changes' : 'Add to library') }}
-        </button>
-      </div>
-
-    </form>
+    </div>
   </div>
 </div>

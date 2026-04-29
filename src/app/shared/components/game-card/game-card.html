@@ -36,6 +36,17 @@
         <svg lucideX [size]="14" />
       </button>
     </div>
+
+      <!-- Source badge -->
+      <div class="absolute bottom-2 left-2">
+        @if (game.steamAppId) {
+          <img
+            src="https://store.steampowered.com/favicon.ico"
+            class="w-5 h-5 opacity-90"
+            title="From Steam"
+          />
+        }
+      </div>
   </div>
 
   <!-- Info -->

@@ -2,13 +2,15 @@ import { Component, Input, Output, EventEmitter, OnInit, signal } from '@angular
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { GamesService, GameStatus, AddUserGameRequest, UpdateUserGameRequest, UserGame } from '../../../core/services/games';
 import { IgdbGame } from '../../../core/services/igdb';
-import { DecimalPipe, SlicePipe } from '@angular/common';
+import { DecimalPipe, SlicePipe, DatePipe } from '@angular/common';
 import { ToastService } from '../../../core/services/toast';
-
+import { SteamAchievement, SteamService } from '../../../core/services/steam.js';
+import { AchievedCountPipe } from '../../pipes/achieved-count-pipe.js';
+import { LucideTrophy } from '@lucide/angular';
 
 @Component({
   selector: 'app-game-form-modal',
-  imports: [ReactiveFormsModule, SlicePipe, DecimalPipe],
+  imports: [ReactiveFormsModule, SlicePipe, DecimalPipe, DatePipe, LucideTrophy, AchievedCountPipe],
   templateUrl: './game-form-modal.html'
 })
 export class GameFormModal implements OnInit {
@@ -24,6 +26,10 @@ export class GameFormModal implements OnInit {
   form!: FormGroup;
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
+
+  achievements = signal<SteamAchievement[]>([]);
+  isLoadingAchievements = signal(false);
+  activeTab = signal<'details' | 'achievements'>('details');
 
   readonly statuses: { value: GameStatus; label: string }[] = [
     { value: 'PlanToPlay', label: 'Plan to play' },
@@ -51,7 +57,11 @@ export class GameFormModal implements OnInit {
     return this.userGame !== null;
   }
 
-  constructor(private fb: FormBuilder, private gamesService: GamesService, private toastService: ToastService) {}
+  constructor(
+    private fb: FormBuilder, 
+    private gamesService: GamesService, 
+    private toastService: ToastService, 
+    private steamService: SteamService) {}
 
   ngOnInit() {
     this.form = this.fb.group({
@@ -139,5 +149,45 @@ export class GameFormModal implements OnInit {
 
   onClose() {
     this.close.emit();
+  }
+
+  get hasSteamAchievements(): boolean {
+    return (this.userGame?.steamAppId ?? 0) > 0;
+  }
+
+  loadAchievements() {
+    const appId = this.userGame?.steamAppId;
+    if (!appId) return;
+
+    this.isLoadingAchievements.set(true);
+    this.steamService.getAchievements(appId).subscribe({
+      next: (achievements) => {
+        this.achievements.set(achievements);
+        this.isLoadingAchievements.set(false);
+      },
+      error: () => {
+        this.isLoadingAchievements.set(false);
+        this.toastService.error('Failed to load achievements.');
+      }
+    });
+  }
+
+  refreshAchievements() {
+    const appId = this.userGame?.steamAppId;
+    if (!appId) return;
+
+    this.steamService.refreshAchievements(appId).subscribe({
+      next: () => {
+        this.achievements.set([]);
+        this.loadAchievements();
+      }
+    });
+  }
+
+  switchTab(tab: 'details' | 'achievements') {
+    this.activeTab.set(tab);
+    if (tab === 'achievements' && this.achievements().length === 0) {
+      this.loadAchievements();
+    }
   }
 }

@@ -47,4 +47,8 @@ export class SteamService {
   getAchievements(appId: number) {
     return this.http.get<SteamAchievement[]>(`${this.url}/achievements/${appId}`);
   }
+
+  refreshAchievements(appId: number) {
+    return this.http.delete(`${this.url}/achievements/${appId}/cache`);
+  }
 }
