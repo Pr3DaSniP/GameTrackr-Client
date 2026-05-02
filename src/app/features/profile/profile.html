@@ -115,7 +115,7 @@
                   <div class="flex items-center gap-3">
                     @if (game.coverUrl) {
                       <img [src]="game.coverUrl" [alt]="game.title"
-                           class="w-8 h-10 object-cover rounded"/>
+                           class="w-8 h-10 object-cover rounded" (error)="$any($event.target).src='/no_cover.svg'"/>
                     }
                     <div class="flex-1 min-w-0">
                       <p class="text-white text-sm truncate">{{ game.title }}</p>
