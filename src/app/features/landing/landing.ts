@@ -47,10 +47,10 @@ export class Landing {
             { title: 'Elden Ring', status: 'Completed', color: 'bg-green-500/20 text-green-300 border-green-500/30',
               cover: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co4jni.jpg' },
             { title: 'Baldur\'s Gate 3', status: 'Playing', color: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
-              cover: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co6ly7.jpg' },
+              cover: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co670h.webp' },
             { title: 'Hades', status: 'Completed', color: 'bg-green-500/20 text-green-300 border-green-500/30',
-              cover: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co2xt6.jpg' },
+              cover: 'https://images.igdb.com/igdb/image/upload/t_cover_big/cob9kr.webp' },
             { title: 'Cyberpunk 2077', status: 'On hold', color: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
-              cover: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co4hk6.jpg' }
+              cover: 'https://images.igdb.com/igdb/image/upload/t_cover_big/coaih8.webp' }
           ]; 
 }
