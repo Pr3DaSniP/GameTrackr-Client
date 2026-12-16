@@ -65,7 +65,8 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "ssl": true
+            "ssl": true,
+            "proxyConfig": "proxy.conf.json"
           }
         },
         "test": {
