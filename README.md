@@ -67,7 +67,7 @@ npm install
    ng serve
    ```
 
-The address of the dev server is printed in the terminal (port 4200 by default). It supports live reload: the app refreshes whenever you save a file.
+The dev server runs over HTTPS and prints its address in the terminal (https://localhost:4200 by default). Your browser may ask you to accept its self-signed certificate the first time. It supports live reload: the app refreshes whenever you save a file.
 
 The dev server forwards `/api` to the API thanks to `proxy.conf.json`. If your API listens somewhere else, change the `target` value in that file.
 
